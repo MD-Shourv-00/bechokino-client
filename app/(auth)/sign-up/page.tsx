@@ -205,11 +205,11 @@ export default function SignUpPage() {
               id="role"
               name="role"
               required
-              defaultValue="customer"
+              defaultValue="buyer"
               className="bk-transition h-12 w-full cursor-pointer appearance-none rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-background)] pr-10 pl-11 text-sm text-[var(--color-text)] hover:border-[var(--color-border-focus)] focus:border-[var(--color-border-focus)] focus:ring-2 focus:ring-[var(--color-border-focus)] focus:ring-offset-1 focus:ring-offset-[var(--color-surface)] focus:outline-none"
             >
-              <option value="customer">Buyer — I want to buy</option>
-              <option value="vendor">Seller — I want to sell</option>
+              <option value="buyer">Buyer — I want to buy</option>
+              <option value="seller">Seller — I want to sell</option>
             </select>
             <ChevronDown
               aria-hidden="true"
