@@ -1,5 +1,5 @@
-import Link from "next/link"
-import { ArrowRight, CheckCircle2, Plus, Search, Sparkles } from "lucide-react"
+import { CheckCircle2, Search, Sparkles } from "lucide-react"
+import HeroActions from "@/components/home/HeroActions"
 import HeroVisual from "@/components/home/HeroVisual"
 import type { MarketplaceCategory, MarketplaceListing } from "@/types/marketplace"
 
@@ -99,22 +99,7 @@ export default function HeroSection({ categories, previewListing }: HeroSectionP
             </div>
           </form>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link
-              href="/listings"
-              className={`bk-transition inline-flex h-12 items-center gap-2 rounded-[var(--radius-full)] bg-[var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-text-inverse)] shadow-[var(--shadow-sm)] hover:bg-[var(--color-accent-hover)] ${focusRing}`}
-            >
-              Explore Products
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/become-seller"
-              className={`bk-transition inline-flex h-12 items-center gap-2 rounded-[var(--radius-full)] border border-[var(--color-primary)] bg-[var(--color-surface)] px-6 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] ${focusRing}`}
-            >
-              <Plus className="size-4" aria-hidden="true" />
-              Start Selling
-            </Link>
-          </div>
+          <HeroActions />
 
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--color-text-secondary)]">
             {TRUST_POINTS.map((point) => (
