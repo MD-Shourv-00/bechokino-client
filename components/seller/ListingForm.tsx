@@ -3,10 +3,12 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { ArrowLeft, CheckCircle2, ImagePlus, LoaderCircle, Save } from "lucide-react"
 import toast from "react-hot-toast"
 import { SellerApiError, sellerApi } from "@/lib/api/seller"
+import { categoriesApi } from "@/lib/api/categories"
+import type { CategoryDto } from "@/lib/api/categories"
 import type { ListingCondition, ListingInput, ListingUpdate, SellerListing } from "@/types/seller-dashboard"
 import { ListingStatusBadge, SellerError } from "@/components/seller/SellerUi"
 
@@ -38,6 +40,9 @@ export default function ListingForm({ mode, listing }: ListingFormProps) {
   const [price, setPrice] = useState(listing ? String(listing.price) : "")
   const [categoryId, setCategoryId] = useState(listing?.categoryId ?? "")
   const [condition, setCondition] = useState<ListingCondition>(listing?.condition ?? "used")
+  const [categories, setCategories] = useState<CategoryDto[]>([])
+  const [categoriesLoading, setCategoriesLoading] = useState(true)
+  const [categoriesError, setCategoriesError] = useState("")
   const [location, setLocation] = useState(listing?.location ?? "")
   const [imageText, setImageText] = useState(listing?.images.join("\n") ?? "")
   const [submitting, setSubmitting] = useState(false)
@@ -47,6 +52,32 @@ export default function ListingForm({ mode, listing }: ListingFormProps) {
   const images = imageText.split(/[\n,]+/).map((url) => url.trim()).filter(Boolean)
   const imagePreview = images[0]
 
+  useEffect(() => {
+    let cancelled = false
+    async function loadCategories() {
+      setCategoriesLoading(true)
+      setCategoriesError("")
+      try {
+        const result = await categoriesApi.getCategories()
+        if (cancelled) return
+        setCategories(result)
+        // In edit mode, keep the listing's current category only when it is
+        // still among the active categories; otherwise fall back to the first.
+        if (mode === "edit" && listing && !result.some((category) => category.id === listing.categoryId)) {
+          setCategoryId(result[0]?.id ?? "")
+        }
+      } catch (loadError) {
+        if (!cancelled) setCategoriesError(loadError instanceof Error ? loadError.message : "Could not load categories.")
+      } finally {
+        if (!cancelled) setCategoriesLoading(false)
+      }
+    }
+    void loadCategories()
+    return () => {
+      cancelled = true
+    }
+  }, [mode, listing])
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError("")
@@ -54,6 +85,10 @@ export default function ListingForm({ mode, listing }: ListingFormProps) {
     const parsedPrice = Number(price)
     if (!Number.isSafeInteger(parsedPrice) || parsedPrice <= 0) {
       setError("Enter a positive whole-number price in BDT.")
+      return
+    }
+    if (!categoryId.trim()) {
+      setError("Select a category.")
       return
     }
     if (images.length < 1 || images.length > 6) {
@@ -146,10 +181,22 @@ export default function ListingForm({ mode, listing }: ListingFormProps) {
           </div>
 
           <div className="space-y-2 sm:col-span-2">
-            <label className={labelClass} htmlFor="listing-category">Active category ID</label>
-            <input id="listing-category" value={categoryId} onChange={(event) => setCategoryId(event.target.value)} required maxLength={24} minLength={24} placeholder="Paste the active category’s 24-character ID" className={fieldClass} />
+            <label className={labelClass} htmlFor="listing-category">Category</label>
+            <select
+              id="listing-category"
+              value={categoryId}
+              onChange={(event) => setCategoryId(event.target.value)}
+              required
+              disabled={categoriesLoading || categoriesError !== ""}
+              className={fieldClass}
+            >
+              <option value="" disabled>{categoriesLoading ? "Loading categories…" : "Select a category"}</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>{category.name}</option>
+              ))}
+            </select>
             <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
-              A category picker is unavailable because the categories API is not implemented. Use an active category ID from your marketplace administrator.
+              {categoriesError || "Choose one of the active categories."}
             </p>
           </div>
 

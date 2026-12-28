@@ -11,7 +11,7 @@ export default function RecentListings({ listings }: { listings: MarketplaceList
           eyebrow="Fresh on the marketplace"
           title="Recently added"
           description="The newest pre-owned finds from sellers in your community."
-          note="Demo listings · sample data"
+          note="Live marketplace data"
           action={{ label: "See what's new", href: "/listings?sort=newest" }}
         />
 

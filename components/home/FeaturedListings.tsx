@@ -11,7 +11,7 @@ export default function FeaturedListings({ listings }: { listings: MarketplaceLi
           eyebrow="Handpicked for you"
           title="Featured listings"
           description="A closer look at standout items from sellers across the community."
-          note="Demo listings · sample data"
+          note="Live marketplace data"
           action={{ label: "Browse all listings", href: "/listings" }}
         />
 

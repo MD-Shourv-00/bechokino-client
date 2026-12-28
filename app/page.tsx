@@ -10,10 +10,10 @@ import BecomeSeller from "@/components/home/BecomeSeller"
 import { getFeaturedListings, getHomeCategories, getRecentListings } from "@/lib/data/home"
 
 export default async function HomePage() {
-  const [categories, featuredListings, recentListings] = await Promise.all([
-    getHomeCategories(),
-    getFeaturedListings(),
-    getRecentListings(),
+  const categories = await getHomeCategories()
+  const [featuredListings, recentListings] = await Promise.all([
+    getFeaturedListings(categories),
+    getRecentListings(categories),
   ])
 
   const previewListing = featuredListings[0] ?? recentListings[0]
