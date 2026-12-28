@@ -18,6 +18,12 @@ export default async function SellerDashboardLayout({
     sellerStatus?: unknown
     name?: unknown
     image?: unknown
+    isBan?: unknown
+    isBanned?: unknown
+  }
+
+  if (sessionUser.isBanned === true || sessionUser.isBan === true) {
+    redirect("/block-user")
   }
 
   if (sessionUser.role !== "seller" || sessionUser.sellerStatus !== "approved") {

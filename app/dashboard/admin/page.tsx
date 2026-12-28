@@ -365,7 +365,7 @@ export default function AdminOverviewPage() {
                       {user.name || "Unnamed user"}
                     </p>
                     <span className="shrink-0 rounded-[var(--radius-full)] bg-[var(--color-secondary)] px-2 py-0.5 text-[11px] font-semibold capitalize text-[var(--color-text-secondary)]">
-                      {user.role || "user"}
+                      {user.role || "buyer"}
                     </span>
                   </div>
                   <p className="truncate text-xs text-[var(--color-text-secondary)]">{user.email}</p>

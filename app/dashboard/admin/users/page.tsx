@@ -33,7 +33,7 @@ function getMessage(error: unknown, fallback = "Could not load users."): string 
 
 const ROLE_OPTIONS = [
   { value: "all", label: "All roles" },
-  { value: "user", label: "User (buyer)" },
+  { value: "buyer", label: "Buyer" },
   { value: "seller", label: "Seller" },
   { value: "admin", label: "Admin" },
 ]
@@ -158,7 +158,7 @@ export default function AdminUsersPage() {
   const canPromoteToAdmin = (user: AdminUser) => user.role !== "admin" && !user.isBanned
   const canPromoteToSeller = (user: AdminUser) =>
     canPromoteToAdmin(user) &&
-    (["user", "buyer"].includes(user.role) ||
+    (user.role === "buyer" ||
       (user.role === "seller" && user.sellerStatus !== "approved"))
 
   return (

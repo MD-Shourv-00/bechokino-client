@@ -1,5 +1,5 @@
 import { createAuthClient } from "better-auth/react"
-import { inferAdditionalFields, jwtClient } from "better-auth/client/plugins";
+import { inferAdditionalFields } from "better-auth/client/plugins";
 
 export const authClient = createAuthClient({
     /** The base URL of the server (optional if you're using the same domain) */
@@ -12,13 +12,15 @@ export const authClient = createAuthClient({
         user: {
             role: {
                 type: "string",
-                input: true
+                input: true,
+                required: false,
+                defaultValue: "buyer",
             },
             sellerStatus: {
                 type: "string",
-                input: true,
+                input: false,
                 required: false,
-                defaultValue: "free"
+                defaultValue: "unavailable",
             },
             isBan: {
                 type: "boolean",
@@ -26,9 +28,8 @@ export const authClient = createAuthClient({
                 required: false,
                 defaultValue: false,
             },
-       
-        }
-    }), jwtClient()],
+        },
+    })],
 })
 
-export const { signIn, signUp, useSession, updateUser, signOut } = authClient;
+export const { signIn, signUp, useSession, signOut } = authClient;

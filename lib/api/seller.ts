@@ -1,4 +1,3 @@
-import { authClient } from "@/lib/auth-client"
 import type {
   ListingInput,
   ListingUpdate,
@@ -38,24 +37,11 @@ function getApiBaseUrl(): string {
   return configuredUrl.endsWith("/api") ? configuredUrl : `${configuredUrl}/api`
 }
 
-async function getAccessToken(): Promise<string> {
-  const result = await authClient.token()
-  if (result.error || !result.data?.token) {
-    throw new SellerApiError(
-      result.error?.message ?? "Could not obtain a BechoKino API access token.",
-      result.error?.status ?? null,
-    )
-  }
-  return result.data.token
-}
-
 async function request<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<ApiResult<T>> {
-  const token = await getAccessToken()
   const headers = new Headers(init.headers)
-  headers.set("Authorization", `Bearer ${token}`)
   headers.set("Accept", "application/json")
   if (init.body !== undefined) {
     headers.set("Content-Type", "application/json")
@@ -66,6 +52,8 @@ async function request<T>(
     response = await fetch(`${getApiBaseUrl()}${path}`, {
       ...init,
       headers,
+      // Send the Better Auth session cookie (HTTP-only) to the Express API.
+      credentials: "include",
       cache: "no-store",
     })
   } catch {
@@ -87,6 +75,12 @@ async function request<T>(
   }
 
   if (!response.ok || payload.success !== true) {
+    if (response.status === 401) {
+      throw new SellerApiError(
+        "Your session has expired or is invalid. Please log in again.",
+        401,
+      )
+    }
     throw new SellerApiError(
       typeof payload.message === "string" ? payload.message : "Seller request failed.",
       response.status,

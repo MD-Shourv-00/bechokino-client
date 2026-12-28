@@ -1,4 +1,3 @@
-import { authClient } from "@/lib/auth-client"
 import type { PageMeta } from "@/types/seller-dashboard"
 
 export class ApiClientError extends Error {
@@ -28,29 +27,11 @@ function getApiBaseUrl(): string {
   return configuredUrl.endsWith("/api") ? configuredUrl : `${configuredUrl}/api`
 }
 
-async function getAccessToken(): Promise<string> {
-  try {
-    const result = await authClient.token()
-    if (result.error || !result.data?.token) {
-      throw new ApiClientError(
-        result.error?.message ?? "Could not obtain a BechoKino API access token.",
-        result.error?.status ?? null,
-      )
-    }
-    return result.data.token
-  } catch (error) {
-    if (error instanceof ApiClientError) throw error
-    throw new ApiClientError("Could not obtain a BechoKino API access token.")
-  }
-}
-
 export async function apiRequest<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<ApiResult<T>> {
-  const token = await getAccessToken()
   const headers = new Headers(init.headers)
-  headers.set("Authorization", `Bearer ${token}`)
   headers.set("Accept", "application/json")
   if (init.body !== undefined) headers.set("Content-Type", "application/json")
 
@@ -59,6 +40,8 @@ export async function apiRequest<T>(
     response = await fetch(`${getApiBaseUrl()}${path}`, {
       ...init,
       headers,
+      // Send the Better Auth session cookie (HTTP-only) to the Express API.
+      credentials: "include",
       cache: "no-store",
     })
   } catch {
@@ -80,6 +63,12 @@ export async function apiRequest<T>(
   }
 
   if (!response.ok || payload.success !== true) {
+    if (response.status === 401) {
+      throw new ApiClientError(
+        "Your session has expired or is invalid. Please log in again.",
+        401,
+      )
+    }
     throw new ApiClientError(
       typeof payload.message === "string" ? payload.message : "The request failed.",
       response.status,

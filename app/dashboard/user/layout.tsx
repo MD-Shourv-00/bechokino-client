@@ -4,8 +4,6 @@ import type { ReactNode } from "react"
 import SellerDashboardShell from "@/components/seller/SellerDashboardShell"
 import { auth } from "@/lib/auth"
 
-const BUYER_CAPABLE_ROLES = new Set(["user", "buyer", "customer", "seller"])
-
 export default async function BuyerDashboardLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
@@ -19,10 +17,16 @@ export default async function BuyerDashboardLayout({
     role?: unknown
     name?: unknown
     image?: unknown
+    isBan?: unknown
+    isBanned?: unknown
   }
 
-  if (typeof sessionUser.role !== "string" || !BUYER_CAPABLE_ROLES.has(sessionUser.role)) {
+  if (sessionUser.role !== "buyer") {
     redirect("/unauthorized")
+  }
+
+  if (sessionUser.isBanned === true || sessionUser.isBan === true) {
+    redirect("/block-user")
   }
 
   return (

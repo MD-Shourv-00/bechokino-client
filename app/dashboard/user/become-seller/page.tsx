@@ -35,8 +35,6 @@ function getMessage(error: unknown): string {
 const fieldClass =
   "bk-transition h-11 w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-background)] px-3.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--color-border-focus)]"
 
-const BUYER_ROLES = new Set(["user", "buyer", "customer"])
-
 const STATUS_COPY: Record<SellerApplicationStatus, { title: string; description: string }> = {
   pending: {
     title: "Application under review",
@@ -99,7 +97,7 @@ export default function BuyerBecomeSellerPage() {
   const isSellerRole = state?.role === "seller"
   const isApprovedSeller =
     (isSellerRole && state?.sellerStatus === "approved") || application?.status === "approved"
-  const isBuyerRole = state !== null && BUYER_ROLES.has(state.role)
+  const isBuyerRole = state !== null && state.role === "buyer"
   const hasPendingApplication =
     application?.status === "pending" || (isSellerRole && state?.sellerStatus === "pending")
   const canApply =
@@ -140,7 +138,7 @@ export default function BuyerBecomeSellerPage() {
       setState((current) =>
         current
           ? { ...current, application: created }
-          : { role: "user", sellerStatus: null, application: created },
+          : { role: "buyer", sellerStatus: null, application: created },
       )
       setBusinessName("")
       setBusinessDescription("")
