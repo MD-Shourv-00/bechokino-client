@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 import {
@@ -15,9 +14,11 @@ import {
 } from "lucide-react"
 import AuthField from "@/components/auth/AuthField"
 import AuthShell, { type AuthHighlight } from "@/components/auth/AuthShell"
+import AuthSwitchLink from "@/components/auth/AuthSwitchLink"
 import FormError from "@/components/auth/FormError"
 import PasswordField from "@/components/auth/PasswordField"
 import { signIn } from "@/lib/auth-client"
+import { getSafeRedirectPath } from "@/lib/currentUserSession/redirects"
 import { cn } from "@/lib/utils"
 
 /** Demo accounts shown on the login screen so testers don't have to remember them. */
@@ -67,7 +68,10 @@ export default function SignInPage() {
       }
 
       toast.success("Logged in successfully!")
-      router.push("/")
+      const redirectPath = getSafeRedirectPath(
+        new URLSearchParams(window.location.search).get("redirect"),
+      )
+      router.push(redirectPath ?? "/")
     } catch (err) {
       const message =
         err instanceof Error
@@ -155,7 +159,7 @@ export default function SignInPage() {
 
       <p className="mt-6 text-center text-sm text-[var(--color-text-secondary)]">
         Don&apos;t have an account?{" "}
-        <Link
+        <AuthSwitchLink
           href="/sign-up"
           className={cn(
             "rounded-[var(--radius-sm)] font-semibold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] hover:underline",
@@ -163,7 +167,7 @@ export default function SignInPage() {
           )}
         >
           Create account
-        </Link>
+        </AuthSwitchLink>
       </p>
 
       {TEST_ACCOUNTS.length > 0 && (

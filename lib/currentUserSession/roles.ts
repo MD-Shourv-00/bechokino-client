@@ -29,6 +29,66 @@ export function getDashboardHref(role: UserRole): string {
   }
 }
 
+export interface RoleAccessUser {
+  role?: unknown
+  sellerStatus?: unknown
+  isBan?: unknown
+  isBanned?: unknown
+}
+
+export function isUserBanned(
+  user: RoleAccessUser | null | undefined,
+): boolean {
+  return user?.isBan === true || user?.isBanned === true
+}
+
+/**
+ * Dashboard the user is actually allowed to enter. Pending/rejected sellers
+ * have no accessible dashboard until an admin approves them.
+ */
+export function getAccessibleDashboardHref(
+  user: RoleAccessUser | null | undefined,
+): string | null {
+  if (!user) return null
+
+  const role = normalizeUserRole(user.role)
+  if (!role) return null
+  if (role === "seller" && user.sellerStatus !== "approved") return null
+
+  return getDashboardHref(role)
+}
+
+/** Destination for an already authenticated user visiting login/register or `/dashboard`. */
+export function getAuthenticatedLandingPath(
+  user: RoleAccessUser | null | undefined,
+): string {
+  if (!user) return "/login"
+  if (isUserBanned(user)) return "/block-user"
+  return getAccessibleDashboardHref(user) ?? "/unauthorized"
+}
+
+/**
+ * Returns a redirect path when the user cannot access a role workspace, or
+ * null when access is allowed. Wrong-role users are sent to their own
+ * dashboard; banned/blocked states keep their existing dedicated pages.
+ */
+export function getDashboardRoleRedirect(
+  user: RoleAccessUser,
+  requiredRole: UserRole,
+): string | null {
+  if (isUserBanned(user)) return "/block-user"
+
+  const role = normalizeUserRole(user.role)
+  if (role === requiredRole) {
+    if (requiredRole === "seller" && user.sellerStatus !== "approved") {
+      return "/unauthorized"
+    }
+    return null
+  }
+
+  return getAccessibleDashboardHref(user) ?? "/unauthorized"
+}
+
 export function getUserInitials(name: string): string {
   const parts = name
     .trim()

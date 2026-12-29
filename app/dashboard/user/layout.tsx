@@ -3,6 +3,11 @@ import { redirect } from "next/navigation"
 import type { ReactNode } from "react"
 import SellerDashboardShell from "@/components/seller/SellerDashboardShell"
 import { auth } from "@/lib/auth"
+import {
+  getDashboardRoleRedirect,
+  type RoleAccessUser,
+} from "@/lib/currentUserSession/roles"
+import { redirectToLoginPreservingDestination } from "@/lib/currentUserSession/serverRedirects"
 
 export default async function BuyerDashboardLayout({
   children,
@@ -10,23 +15,17 @@ export default async function BuyerDashboardLayout({
   const session = await auth.api.getSession({ headers: await headers() })
 
   if (!session?.user) {
-    redirect("/login")
+    return redirectToLoginPreservingDestination()
   }
 
-  const sessionUser = session.user as unknown as {
-    role?: unknown
+  const sessionUser = session.user as unknown as RoleAccessUser & {
     name?: unknown
     image?: unknown
-    isBan?: unknown
-    isBanned?: unknown
   }
+  const redirectPath = getDashboardRoleRedirect(sessionUser, "buyer")
 
-  if (sessionUser.role !== "buyer") {
-    redirect("/unauthorized")
-  }
-
-  if (sessionUser.isBanned === true || sessionUser.isBan === true) {
-    redirect("/block-user")
+  if (redirectPath) {
+    redirect(redirectPath)
   }
 
   return (

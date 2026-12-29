@@ -17,6 +17,10 @@ import ThemeToggle from "@/components/ThemeToggle"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { signOut } from "@/lib/auth-client"
 import {
+  getLoginHref,
+  SELL_PRODUCT_REDIRECT_PATH,
+} from "@/lib/currentUserSession/redirects"
+import {
   getDashboardHref,
   getSessionUserSummary,
   getUserInitials,
@@ -31,7 +35,7 @@ const NAV_LINKS = [
   { label: "Browse Listings", href: "/listings" },
 ]
 
-const GUEST_SELL_HREF = "/sign-up"
+const GUEST_SELL_HREF = getLoginHref(SELL_PRODUCT_REDIRECT_PATH)
 const BUYER_SELL_HREF = "/dashboard/user/become-seller"
 
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {

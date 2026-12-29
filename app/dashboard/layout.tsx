@@ -1,7 +1,7 @@
 import { headers } from "next/headers"
-import { redirect } from "next/navigation"
 import type { ReactNode } from "react"
 import { auth } from "@/lib/auth"
+import { redirectToLoginPreservingDestination } from "@/lib/currentUserSession/serverRedirects"
 
 export default async function DashboardLayout({
   children,
@@ -11,7 +11,7 @@ export default async function DashboardLayout({
   const session = await auth.api.getSession({ headers: await headers() })
 
   if (!session?.user) {
-    redirect("/login")
+    return redirectToLoginPreservingDestination()
   }
 
   return children

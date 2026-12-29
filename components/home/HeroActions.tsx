@@ -3,6 +3,10 @@
 import Link from "next/link"
 import { ArrowRight, LayoutDashboard, Plus } from "lucide-react"
 import {
+  getLoginHref,
+  SELL_PRODUCT_REDIRECT_PATH,
+} from "@/lib/currentUserSession/redirects"
+import {
   getDashboardHref,
   getSessionUserSummary,
 } from "@/lib/currentUserSession/roles"
@@ -46,7 +50,10 @@ export default function HeroActions() {
       </Link>
 
       {summary === null ? (
-        <Link href="/sign-up" className={secondaryAction}>
+        <Link
+          href={getLoginHref(SELL_PRODUCT_REDIRECT_PATH)}
+          className={secondaryAction}
+        >
           <Plus className="size-4" aria-hidden="true" />
           Start Selling
         </Link>
