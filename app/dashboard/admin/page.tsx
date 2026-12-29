@@ -153,7 +153,7 @@ export default function AdminOverviewPage() {
           value={stats?.revenue.totalVerified ?? null}
           hint={
             stats
-              ? `${stats.payments.paidOrders.toLocaleString("en-BD")} paid orders · excludes failed, pending, refunded & duplicates`
+              ? `${stats.payments.paidOrders.toLocaleString("en-BD")} paid orders · excludes pending, failed & duplicates`
               : undefined
           }
           icon={Wallet}

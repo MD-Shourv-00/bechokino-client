@@ -12,7 +12,6 @@ export type SellerOrderStatus =
   | "shipped"
   | "delivered"
   | "cancelled"
-  | "refunded"
 
 export type ListingCondition = "new" | "like-new" | "used" | "refurbished"
 
@@ -56,7 +55,7 @@ export interface SellerOrder {
   id: string
   listingId: string
   status: SellerOrderStatus
-  paymentStatus: "unpaid" | "paid" | "failed" | "refunded"
+  paymentStatus: "unpaid" | "paid" | "failed"
   amount: number
   createdAt: string | null
   updatedAt: string | null

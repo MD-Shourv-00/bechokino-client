@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   ArrowLeft,
   Check,
@@ -72,6 +72,10 @@ export default function BuyerOrderDetailPage() {
   const [error, setError] = useState("")
   const [confirmDelivering, setConfirmDelivering] = useState(false)
   const [deliveringBusy, setDeliveringBusy] = useState(false)
+  const [paymentNotice, setPaymentNotice] = useState<
+    "" | "verifying" | "verified" | "pending" | "failed"
+  >("")
+  const initialisedRef = useRef(false)
 
   const loadOrder = useCallback(async () => {
     setLoading(true)
@@ -86,8 +90,55 @@ export default function BuyerOrderDetailPage() {
   }, [orderId])
 
   useEffect(() => {
-    void loadOrder()
-  }, [loadOrder])
+    if (initialisedRef.current) return
+    initialisedRef.current = true
+
+    const params = new URLSearchParams(window.location.search)
+    const sessionId = params.get("session_id")
+    if (params.get("payment") !== "success" || !sessionId) {
+      void loadOrder()
+      return
+    }
+
+    // The success redirect is only a hint. The backend re-fetches the session
+    // from Stripe and is the sole place that marks the order paid/confirmed.
+    const verifyPayment = async () => {
+      setLoading(true)
+      setError("")
+      setPaymentNotice("verifying")
+      try {
+        const result = await buyerApi.verifyPayment(sessionId)
+        setOrder(result.order)
+        if (result.verified) {
+          setPaymentNotice("verified")
+          toast.success("Payment verified. Your order is confirmed.")
+        } else if (result.payment?.status === "failed") {
+          setPaymentNotice("failed")
+          toast.error("The payment was not completed. You can try again from the listing.")
+        } else {
+          setPaymentNotice("pending")
+          toast("Payment is still processing. Refresh in a moment to check again.")
+        }
+      } catch (verifyError) {
+        setPaymentNotice("failed")
+        toast.error(
+          verifyError instanceof ApiClientError
+            ? verifyError.message
+            : "Could not verify this payment.",
+        )
+        try {
+          setOrder(await buyerApi.getOrder(orderId))
+        } catch (loadError) {
+          setError(getMessage(loadError))
+        }
+      } finally {
+        setLoading(false)
+        window.history.replaceState({}, "", window.location.pathname)
+      }
+    }
+
+    void verifyPayment()
+  }, [loadOrder, orderId])
 
   const canMarkDelivered = order?.status === "shipped" && order.paymentStatus === "paid"
 
@@ -122,6 +173,41 @@ export default function BuyerOrderDetailPage() {
       >
         <ArrowLeft className="size-4" aria-hidden="true" /> Back to orders
       </Link>
+
+      {paymentNotice === "verifying" && (
+        <div
+          role="status"
+          className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-info-light)] p-4 text-sm font-medium text-[var(--color-info)]"
+        >
+          Verifying your payment with Stripe…
+        </div>
+      )}
+      {paymentNotice === "verified" && (
+        <div
+          role="status"
+          className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-success-light)] p-4 text-sm font-medium text-[var(--color-success)]"
+        >
+          Payment verified by our server. Your order is confirmed and paid.
+        </div>
+      )}
+      {paymentNotice === "pending" && (
+        <div
+          role="status"
+          className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-warning-light)] p-4 text-sm font-medium text-[var(--color-warning)]"
+        >
+          Stripe has not confirmed this payment yet. The order stays unpaid until the
+          payment is verified.
+        </div>
+      )}
+      {paymentNotice === "failed" && (
+        <div
+          role="alert"
+          className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-error-light)] p-4 text-sm font-medium text-[var(--color-error)]"
+        >
+          This payment could not be verified as completed. The order has not been marked
+          as paid.
+        </div>
+      )}
 
       {error && <SellerError message={error} onRetry={() => void loadOrder()} />}
       {!order && !error && (

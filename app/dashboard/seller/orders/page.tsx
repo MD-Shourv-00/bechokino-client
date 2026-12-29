@@ -31,7 +31,6 @@ const ORDER_STATUSES: Array<{ value: string; label: string }> = [
   { value: "shipped", label: "Shipped" },
   { value: "delivered", label: "Delivered" },
   { value: "cancelled", label: "Cancelled" },
-  { value: "refunded", label: "Refunded" },
 ]
 
 function getMessage(error: unknown): string {

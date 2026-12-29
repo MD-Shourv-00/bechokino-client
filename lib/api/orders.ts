@@ -10,8 +10,14 @@ export interface CreatedOrder {
   listingId: string
   sellerId: string
   amount: number
-  status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled" | "refunded"
-  paymentStatus: "unpaid" | "paid" | "failed" | "refunded"
+  status:
+    | "pending"
+    | "confirmed"
+    | "processing"
+    | "shipped"
+    | "delivered"
+    | "cancelled"
+  paymentStatus: "unpaid" | "paid" | "failed"
   shippingAddress: string
   createdAt: string | null
   updatedAt: string | null

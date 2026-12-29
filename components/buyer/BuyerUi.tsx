@@ -21,7 +21,6 @@ const PAYMENT_STATUS_STYLES: Record<PaymentStatus, string> = {
   unpaid: "bg-[var(--color-warning-light)] text-[var(--color-warning)]",
   paid: "bg-[var(--color-success-light)] text-[var(--color-success)]",
   failed: "bg-[var(--color-error-light)] text-[var(--color-error)]",
-  refunded: "bg-[var(--color-secondary)] text-[var(--color-text-secondary)]",
 }
 
 const APPLICATION_STATUS_STYLES: Record<SellerApplicationStatus, string> = {
@@ -132,7 +131,7 @@ const ORDER_PROGRESS_STEPS: Array<{ status: SellerOrderStatus; label: string }> 
 ]
 
 export function OrderProgress({ status }: { status: SellerOrderStatus }) {
-  if (status === "cancelled" || status === "refunded") {
+  if (status === "cancelled") {
     return (
       <div className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-error)] bg-[var(--color-error-light)] p-3 text-sm text-[var(--color-error)]">
         <XCircle className="size-4 shrink-0" aria-hidden="true" />

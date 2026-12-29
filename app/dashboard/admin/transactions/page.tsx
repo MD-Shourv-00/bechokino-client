@@ -41,7 +41,6 @@ const STATUS_OPTIONS = [
   { value: "pending", label: "Pending" },
   { value: "paid", label: "Paid" },
   { value: "failed", label: "Failed" },
-  { value: "refunded", label: "Refunded" },
 ]
 
 function formatGateway(value: unknown): string {
@@ -142,9 +141,8 @@ export default function AdminTransactionsPage() {
       />
 
       <AdminNotice>
-        Transactions are read-only. Payment status is controlled exclusively by the verified payment
-        flow and cannot be marked paid manually. Refunds are not available because no secure Stripe
-        refund workflow exists in the backend yet.
+        Transactions are read-only. Payment status is controlled exclusively by the verified
+        payment flow and cannot be marked paid manually.
       </AdminNotice>
 
       <AdminToolbar>

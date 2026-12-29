@@ -66,7 +66,7 @@ function MonthlyBarChart({
 
 function getStatusTone(status: string): string {
   if (status === "delivered") return "bg-[var(--color-success)]"
-  if (status === "cancelled" || status === "refunded") return "bg-[var(--color-error)]"
+  if (status === "cancelled") return "bg-[var(--color-error)]"
   if (status === "pending") return "bg-[var(--color-warning)]"
   return "bg-[var(--color-info)]"
 }

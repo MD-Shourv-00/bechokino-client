@@ -28,7 +28,6 @@ const ORDER_STATUS_STYLES: Record<SellerOrderStatus, string> = {
   shipped: "bg-[var(--color-primary-light)] text-[var(--color-primary)]",
   delivered: "bg-[var(--color-success-light)] text-[var(--color-success)]",
   cancelled: "bg-[var(--color-error-light)] text-[var(--color-error)]",
-  refunded: "bg-[var(--color-secondary)] text-[var(--color-text-secondary)]",
 }
 
 export function ListingStatusBadge({ status }: { status: SellerListingStatus }) {

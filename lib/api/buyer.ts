@@ -6,6 +6,7 @@ import type {
   BuyerProfileUpdate,
   BuyerReview,
   PageMeta,
+  PaymentVerification,
   ReviewInput,
   SellerApplication,
   SellerApplicationInput,
@@ -60,6 +61,19 @@ export const buyerApi = {
 
   async getOrder(orderId: string): Promise<BuyerOrder> {
     return (await apiRequest<BuyerOrder>(`/orders/${encodeURIComponent(orderId)}`)).data
+  },
+
+  /**
+   * Ask the backend to reconcile a Stripe Checkout Session. The browser only
+   * passes the session id; the server retrieves the session from Stripe and
+   * updates the order/payment record from that verified result.
+   */
+  async verifyPayment(sessionId: string): Promise<PaymentVerification> {
+    return (
+      await apiRequest<PaymentVerification>(
+        `/payments/verify/${encodeURIComponent(sessionId)}`,
+      )
+    ).data
   },
 
   async markOrderDelivered(orderId: string): Promise<BuyerOrder> {

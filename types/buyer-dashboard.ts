@@ -7,7 +7,7 @@ import type {
 
 export type { ListingCondition, PageMeta, SellerListingStatus, SellerOrderStatus }
 
-export type PaymentStatus = "unpaid" | "paid" | "failed" | "refunded"
+export type PaymentStatus = "unpaid" | "paid" | "failed"
 
 export type SellerApplicationStatus = "pending" | "approved" | "rejected"
 
@@ -37,6 +37,28 @@ export interface BuyerOrder {
   updatedAt: string | null
   listing: BuyerOrderListing | null
   seller: BuyerSellerSummary | null
+}
+
+export interface BuyerPayment {
+  id: string
+  orderId: string
+  transactionId: string
+  amount: number
+  currency: string
+  paymentMethod: string
+  status: "pending" | "paid" | "failed"
+  stripeSessionId: string
+  stripePaymentIntentId: string | null
+  createdAt: string | null
+  updatedAt: string | null
+}
+
+export interface PaymentVerification {
+  verified: boolean
+  sessionId: string
+  orderId: string
+  payment: BuyerPayment | null
+  order: BuyerOrder
 }
 
 export interface BuyerOverview {

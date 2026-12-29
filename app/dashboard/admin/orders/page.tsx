@@ -39,7 +39,6 @@ const STATUS_OPTIONS = [
   { value: "shipped", label: "Shipped" },
   { value: "delivered", label: "Delivered" },
   { value: "cancelled", label: "Cancelled" },
-  { value: "refunded", label: "Refunded" },
 ]
 
 const PAYMENT_OPTIONS = [
@@ -47,7 +46,6 @@ const PAYMENT_OPTIONS = [
   { value: "unpaid", label: "Unpaid" },
   { value: "paid", label: "Paid" },
   { value: "failed", label: "Failed" },
-  { value: "refunded", label: "Refunded" },
 ]
 
 function ShippingAddress({ value }: { value: unknown }) {
@@ -164,9 +162,8 @@ export default function AdminOrdersPage() {
       />
 
       <AdminNotice>
-        Orders are view-only here. Administrative cancel/refund actions are not available because
-        the backend does not yet have a Stripe refund workflow, and payment status can never be set
-        manually.
+        Orders are view-only here. Order status changes come from the buyer and seller workflows,
+        and payment status can never be set manually.
       </AdminNotice>
 
       <AdminToolbar>

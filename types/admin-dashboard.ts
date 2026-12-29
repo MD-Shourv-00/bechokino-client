@@ -7,9 +7,9 @@ import type {
 
 export type { ListingCondition, PageMeta, SellerListingStatus, SellerOrderStatus }
 
-export type AdminOrderPaymentStatus = "unpaid" | "paid" | "failed" | "refunded"
+export type AdminOrderPaymentStatus = "unpaid" | "paid" | "failed"
 
-export type AdminPaymentRecordStatus = "pending" | "paid" | "failed" | "refunded"
+export type AdminPaymentRecordStatus = "pending" | "paid" | "failed"
 
 export type AdminSellerApplicationStatus = "pending" | "approved" | "rejected"
 

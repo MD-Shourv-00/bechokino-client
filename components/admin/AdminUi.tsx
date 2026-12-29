@@ -37,7 +37,6 @@ const PAYMENT_RECORD_STYLES: Record<AdminPaymentRecordStatus, string> = {
   pending: "bg-[var(--color-warning-light)] text-[var(--color-warning)]",
   paid: "bg-[var(--color-success-light)] text-[var(--color-success)]",
   failed: "bg-[var(--color-error-light)] text-[var(--color-error)]",
-  refunded: "bg-[var(--color-secondary)] text-[var(--color-text-secondary)]",
 }
 
 const APPLICATION_STYLES: Record<AdminSellerApplicationStatus, string> = {
