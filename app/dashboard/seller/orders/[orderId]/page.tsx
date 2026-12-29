@@ -9,7 +9,14 @@ import toast from "react-hot-toast"
 import { sellerApi, SellerApiError } from "@/lib/api/seller"
 import { formatBdt } from "@/lib/utils"
 import type { SellerOrder } from "@/types/seller-dashboard"
-import { formatSellerDate, OrderStatusBadge, SellerEmpty, SellerError, SellerLoading } from "@/components/seller/SellerUi"
+import {
+  formatSellerDate,
+  OrderStatusBadge,
+  SellerConfirmDialog,
+  SellerEmpty,
+  SellerError,
+  SellerLoading,
+} from "@/components/seller/SellerUi"
 
 function getMessage(error: unknown): string {
   return error instanceof SellerApiError ? error.message : "Could not load this order."
@@ -33,8 +40,11 @@ export default function SellerOrderDetailPage() {
   const orderId = params.orderId
   const [order, setOrder] = useState<SellerOrder | null>(null)
   const [loading, setLoading] = useState(true)
-  const [shipping, setShipping] = useState(false)
   const [error, setError] = useState("")
+  const [confirmProcessing, setConfirmProcessing] = useState(false)
+  const [confirmShipping, setConfirmShipping] = useState(false)
+  const [processingBusy, setProcessingBusy] = useState(false)
+  const [shippingBusy, setShippingBusy] = useState(false)
 
   const loadOrder = useCallback(async () => {
     setLoading(true)
@@ -52,19 +62,38 @@ export default function SellerOrderDetailPage() {
     void loadOrder()
   }, [loadOrder])
 
+  const markProcessed = async () => {
+    if (!order) return
+    setProcessingBusy(true)
+    try {
+      const updated = await sellerApi.markOrderProcessing(order.id)
+      setOrder(updated)
+      setConfirmProcessing(false)
+      toast.success("Order marked as processing.")
+    } catch (processError) {
+      toast.error(getMessage(processError))
+    } finally {
+      setProcessingBusy(false)
+    }
+  }
+
   const markShipped = async () => {
     if (!order) return
-    setShipping(true)
+    setShippingBusy(true)
     try {
       const updated = await sellerApi.markOrderShipped(order.id)
       setOrder(updated)
+      setConfirmShipping(false)
       toast.success("Order marked as shipped.")
     } catch (shipError) {
       toast.error(getMessage(shipError))
     } finally {
-      setShipping(false)
+      setShippingBusy(false)
     }
   }
+
+  const canProcess = order?.status === "confirmed" && order.paymentStatus === "paid"
+  const canShip = order?.status === "processing" && order.paymentStatus === "paid"
 
   if (loading) return <SellerLoading label="Loading order details…" />
 
@@ -85,10 +114,26 @@ export default function SellerOrderDetailPage() {
             <div className="flex flex-wrap items-center gap-3">
               <OrderStatusBadge status={order.status} />
               <span className="rounded-[var(--radius-full)] bg-[var(--color-info-light)] px-3 py-1 text-xs font-semibold capitalize text-[var(--color-info)]">Payment: {order.paymentStatus}</span>
-              {order.status === "confirmed" && order.paymentStatus === "paid" && (
-                <button type="button" disabled={shipping} onClick={() => void markShipped()} className="bk-transition inline-flex h-10 cursor-pointer items-center gap-2 rounded-[var(--radius-full)] bg-[var(--color-primary)] px-4 text-sm font-semibold text-[var(--color-text-inverse)] hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60">
-                  {shipping ? <Check className="size-4 animate-pulse" aria-hidden="true" /> : <Truck className="size-4" aria-hidden="true" />}
-                  {shipping ? "Updating…" : "Mark as shipped"}
+              {canProcess && (
+                <button
+                  type="button"
+                  disabled={processingBusy || confirmShipping}
+                  onClick={() => setConfirmProcessing(true)}
+                  className="bk-transition inline-flex h-10 cursor-pointer items-center gap-2 rounded-[var(--radius-full)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)]"
+                >
+                  {processingBusy ? <Check className="size-4 animate-pulse" aria-hidden="true" /> : <Truck className="size-4" aria-hidden="true" />}
+                  {processingBusy ? "Processing…" : "Mark as processing"}
+                </button>
+              )}
+              {canShip && (
+                <button
+                  type="button"
+                  disabled={shippingBusy || confirmProcessing}
+                  onClick={() => setConfirmShipping(true)}
+                  className="bk-transition inline-flex h-10 cursor-pointer items-center gap-2 rounded-[var(--radius-full)] bg-[var(--color-primary)] px-4 text-sm font-semibold text-[var(--color-text-inverse)] hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)]"
+                >
+                  {shippingBusy ? <Check className="size-4 animate-pulse" aria-hidden="true" /> : <Truck className="size-4" aria-hidden="true" />}
+                  {shippingBusy ? "Shipping…" : "Mark as shipped"}
                 </button>
               )}
             </div>
@@ -130,12 +175,31 @@ export default function SellerOrderDetailPage() {
                 <div className="flex justify-between gap-3"><dt className="text-[var(--color-text-secondary)]">Last updated</dt><dd className="text-right font-medium text-[var(--color-text)]">{formatSellerDate(order.updatedAt)}</dd></div>
               </dl>
               <p className="mt-5 rounded-[var(--radius-md)] bg-[var(--color-secondary)] p-3 text-xs leading-relaxed text-[var(--color-text-secondary)]">
-                Sellers may update eligible orders to shipped. Payment and delivery confirmation are managed separately.
+                Sellers may update eligible orders to processing and then shipped. Payment and delivery confirmation are managed separately.
               </p>
             </aside>
           </div>
         </>
       )}
+
+      <SellerConfirmDialog
+        open={confirmProcessing}
+        title="Mark order as processing?"
+        message="This will move the order to processing status. The buyer will be notified that preparation has started."
+        confirmLabel="Mark as processing"
+        busy={processingBusy}
+        onConfirm={markProcessed}
+        onCancel={() => setConfirmProcessing(false)}
+      />
+      <SellerConfirmDialog
+        open={confirmShipping}
+        title="Mark order as shipped?"
+        message="This will move the order to shipped status. The buyer can then confirm delivery once they receive the item."
+        confirmLabel="Mark as shipped"
+        busy={shippingBusy}
+        onConfirm={markShipped}
+        onCancel={() => setConfirmShipping(false)}
+      />
     </div>
   )
 }

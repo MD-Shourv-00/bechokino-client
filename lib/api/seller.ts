@@ -171,6 +171,15 @@ export const sellerApi = {
     return (await request<SellerOrder>(`/seller/orders/${encodeURIComponent(orderId)}`)).data
   },
 
+  async markOrderProcessing(orderId: string): Promise<SellerOrder> {
+    return (
+      await request<SellerOrder>(
+        `/seller/orders/${encodeURIComponent(orderId)}/process`,
+        { method: "PATCH" },
+      )
+    ).data
+  },
+
   async markOrderShipped(orderId: string): Promise<SellerOrder> {
     return (
       await request<SellerOrder>(

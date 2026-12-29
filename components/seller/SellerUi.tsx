@@ -1,5 +1,5 @@
-import { AlertCircle, Inbox, LoaderCircle, RefreshCw } from "lucide-react"
-import { formatBdt } from "@/lib/utils"
+import { AlertCircle, Inbox, LoaderCircle, RefreshCw, X } from "lucide-react"
+import { cn, formatBdt } from "@/lib/utils"
 import type { SellerListingStatus, SellerOrderStatus } from "@/types/seller-dashboard"
 
 export function formatSellerDate(value: string | null | undefined): string {
@@ -24,6 +24,7 @@ const LISTING_STATUS_STYLES: Record<SellerListingStatus, string> = {
 const ORDER_STATUS_STYLES: Record<SellerOrderStatus, string> = {
   pending: "bg-[var(--color-warning-light)] text-[var(--color-warning)]",
   confirmed: "bg-[var(--color-info-light)] text-[var(--color-info)]",
+  processing: "bg-[var(--color-warning-light)] text-[var(--color-warning)]",
   shipped: "bg-[var(--color-primary-light)] text-[var(--color-primary)]",
   delivered: "bg-[var(--color-success-light)] text-[var(--color-success)]",
   cancelled: "bg-[var(--color-error-light)] text-[var(--color-error)]",
@@ -159,6 +160,80 @@ export function SellerEmpty({
       </span>
       <h3 className="mt-4 text-base font-semibold text-[var(--color-text)]">{title}</h3>
       <p className="mt-1 max-w-md text-sm leading-relaxed text-[var(--color-text-secondary)]">{description}</p>
+    </div>
+  )
+}
+
+export function SellerConfirmDialog({
+  open,
+  title,
+  message,
+  confirmLabel,
+  busy = false,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean
+  title: string
+  message: string
+  confirmLabel: string
+  busy?: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  if (!open) return null
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <button
+        type="button"
+        aria-label="Close dialog"
+        onClick={onCancel}
+        className="absolute inset-0 cursor-default bg-[var(--color-overlay)]"
+      />
+      <div className="relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-lg)] sm:rounded-[var(--radius-xl)] sm:max-w-lg">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--color-border)] px-4 py-3.5 sm:px-5">
+          <h3 className="text-base font-bold text-[var(--color-text)]">{title}</h3>
+          <button
+            type="button"
+            aria-label="Close dialog"
+            onClick={busy ? () => undefined : onCancel}
+            className="bk-transition inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)]"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+          <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">{message}</p>
+        </div>
+        <div className="flex flex-col-reverse gap-2 border-t border-[var(--color-border)] bg-[var(--color-background)] px-4 py-3 sm:flex-row sm:justify-end sm:px-5">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onCancel}
+            className="bk-transition inline-flex h-10 cursor-pointer items-center justify-center rounded-[var(--radius-full)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)]"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onConfirm}
+            className={cn(
+              "bk-transition inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-full)] px-4 text-sm font-semibold text-[var(--color-text-inverse)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)]",
+              "bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)]",
+            )}
+          >
+            {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

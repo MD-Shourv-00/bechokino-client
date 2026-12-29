@@ -8,6 +8,7 @@ export type SellerListingStatus =
 export type SellerOrderStatus =
   | "pending"
   | "confirmed"
+  | "processing"
   | "shipped"
   | "delivered"
   | "cancelled"

@@ -18,6 +18,7 @@ import { formatBdt } from "@/lib/utils"
 import type { BuyerOrder } from "@/types/buyer-dashboard"
 import {
   OrderStatusBadge,
+  SellerConfirmDialog,
   SellerEmpty,
   SellerError,
   SellerLoading,
@@ -68,8 +69,9 @@ export default function BuyerOrderDetailPage() {
   const orderId = params.orderId
   const [order, setOrder] = useState<BuyerOrder | null>(null)
   const [loading, setLoading] = useState(true)
-  const [delivering, setDelivering] = useState(false)
   const [error, setError] = useState("")
+  const [confirmDelivering, setConfirmDelivering] = useState(false)
+  const [deliveringBusy, setDeliveringBusy] = useState(false)
 
   const loadOrder = useCallback(async () => {
     setLoading(true)
@@ -89,18 +91,24 @@ export default function BuyerOrderDetailPage() {
 
   const canMarkDelivered = order?.status === "shipped" && order.paymentStatus === "paid"
 
+  const openConfirmDeliver = () => {
+    if (!canMarkDelivered) return
+    setConfirmDelivering(true)
+  }
+
   const markDelivered = async () => {
     if (!order) return
-    setDelivering(true)
+    setDeliveringBusy(true)
     try {
       const updated = await buyerApi.markOrderDelivered(order.id)
       setOrder(updated)
+      setConfirmDelivering(false)
       toast.success("Order marked as delivered.")
     } catch (deliverError) {
       toast.error(getMessage(deliverError))
       void loadOrder()
     } finally {
-      setDelivering(false)
+      setDeliveringBusy(false)
     }
   }
 
@@ -143,16 +151,12 @@ export default function BuyerOrderDetailPage() {
               {canMarkDelivered && (
                 <button
                   type="button"
-                  disabled={delivering}
-                  onClick={() => void markDelivered()}
-                  className="bk-transition inline-flex h-10 cursor-pointer items-center gap-2 rounded-[var(--radius-full)] bg-[var(--color-primary)] px-4 text-sm font-semibold text-[var(--color-text-inverse)] hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)]"
+                  disabled={deliveringBusy || confirmDelivering}
+                  onClick={openConfirmDeliver}
+                  className="bk-transition inline-flex h-10 cursor-pointer items-center gap-2 rounded-[var(--radius-full)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)]"
                 >
-                  {delivering ? (
-                    <Check className="size-4 animate-pulse" aria-hidden="true" />
-                  ) : (
-                    <PackageCheck className="size-4" aria-hidden="true" />
-                  )}
-                  {delivering ? "Updating…" : "Mark as delivered"}
+                  {deliveringBusy ? <Check className="size-4 animate-pulse" aria-hidden="true" /> : <PackageCheck className="size-4" aria-hidden="true" />}
+                  {deliveringBusy ? "Confirming…" : "Confirm delivery"}
                 </button>
               )}
               {order.status === "delivered" && order.paymentStatus === "paid" && (
@@ -282,6 +286,16 @@ export default function BuyerOrderDetailPage() {
           </div>
         </>
       )}
+
+      <SellerConfirmDialog
+        open={confirmDelivering}
+        title="Confirm delivery?"
+        message="This will mark the order as delivered. You will only be able to leave a review after confirming delivery."
+        confirmLabel="Confirm delivery"
+        busy={deliveringBusy}
+        onConfirm={markDelivered}
+        onCancel={() => setConfirmDelivering(false)}
+      />
     </div>
   )
 }
