@@ -3,17 +3,9 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
-import {
-  Heart,
-  KeyRound,
-  Loader2,
-  LockKeyhole,
-  LogIn,
-  Mail,
-  ShieldCheck,
-} from "lucide-react"
+import { KeyRound, Loader2, LogIn, Mail } from "lucide-react"
 import AuthField from "@/components/auth/AuthField"
-import AuthShell, { type AuthHighlight } from "@/components/auth/AuthShell"
+import AuthShell from "@/components/auth/AuthShell"
 import AuthSwitchLink from "@/components/auth/AuthSwitchLink"
 import FormError from "@/components/auth/FormError"
 import PasswordField from "@/components/auth/PasswordField"
@@ -28,12 +20,6 @@ const TEST_ACCOUNTS = [
 
 const STRONG_PASSWORD =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,}$/
-
-const PANEL_HIGHLIGHTS: AuthHighlight[] = [
-  { icon: ShieldCheck, label: "Verified sellers" },
-  { icon: LockKeyhole, label: "Secure payments" },
-  { icon: Heart, label: "Save favourites" },
-]
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)]"
@@ -69,7 +55,7 @@ export default function SignInPage() {
 
       toast.success("Logged in successfully!")
       const redirectPath = getSafeRedirectPath(
-        new URLSearchParams(window.location.search).get("redirect"),
+        new URLSearchParams(window.location.search).get("redirect")
       )
       router.push(redirectPath ?? "/")
     } catch (err) {
@@ -89,13 +75,9 @@ export default function SignInPage() {
     <AuthShell
       imageSrc="/assets/login-side-img.png"
       imageAlt="Illustration of a person unlocking a secure account"
-      panelEyebrow="Welcome back"
-      panelTitle="Your next great find is waiting."
-      panelDescription="Sign in to save favourites, manage your listings and check out securely on BechoKino."
-      highlights={PANEL_HIGHLIGHTS}
     >
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-primary)] [font-family:var(--font-mono)]">
+        <p className="[font-family:var(--font-mono)] text-xs font-semibold tracking-[0.18em] text-[var(--color-primary)] uppercase">
           Log in to BechoKino
         </p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--color-text)] sm:text-3xl">
@@ -172,8 +154,11 @@ export default function SignInPage() {
 
       {TEST_ACCOUNTS.length > 0 && (
         <div className="mt-6 rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-secondary)] p-4">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-secondary)] [font-family:var(--font-mono)]">
-            <KeyRound className="size-3.5 text-[var(--color-primary)]" aria-hidden="true" />
+          <p className="flex items-center gap-2 [font-family:var(--font-mono)] text-xs font-semibold tracking-wider text-[var(--color-text-secondary)] uppercase">
+            <KeyRound
+              className="size-3.5 text-[var(--color-primary)]"
+              aria-hidden="true"
+            />
             Test credentials
           </p>
 
@@ -184,13 +169,13 @@ export default function SignInPage() {
                 className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-3"
               >
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--color-primary)]">
+                  <p className="text-[11px] font-bold tracking-wide text-[var(--color-primary)] uppercase">
                     {account.role}
                   </p>
-                  <p className="truncate text-xs text-[var(--color-text)] [font-family:var(--font-mono)]">
+                  <p className="truncate [font-family:var(--font-mono)] text-xs text-[var(--color-text)]">
                     {account.email}
                   </p>
-                  <p className="truncate text-xs text-[var(--color-text-muted)] [font-family:var(--font-mono)]">
+                  <p className="truncate [font-family:var(--font-mono)] text-xs text-[var(--color-text-muted)]">
                     {account.password}
                   </p>
                 </div>
