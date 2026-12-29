@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import Navbar from "@/components/layout/Navbar"
 import Footer from "@/components/layout/Footer"
+import AiShoppingAssistant from "@/components/ai/AiShoppingAssistant"
 import ProductCard from "@/components/shared/ProductCard"
 import ListingGallery from "@/components/listings/ListingGallery"
 import OrderNowPanel, { type ViewerRole } from "@/components/listings/OrderNowPanel"
@@ -470,6 +471,7 @@ export default async function ListingDetailPage({
       </main>
 
       <Footer />
+      <AiShoppingAssistant />
     </>
   )
 }

@@ -1,5 +1,6 @@
 import Navbar from "@/components/layout/Navbar"
 import Footer from "@/components/layout/Footer"
+import AiShoppingAssistant from "@/components/ai/AiShoppingAssistant"
 import HeroSection from "@/components/home/HeroSection"
 import CategorySection from "@/components/home/CategorySection"
 import FeaturedListings from "@/components/home/FeaturedListings"
@@ -33,6 +34,7 @@ export default async function HomePage() {
       </main>
 
       <Footer />
+      <AiShoppingAssistant />
     </>
   )
 }

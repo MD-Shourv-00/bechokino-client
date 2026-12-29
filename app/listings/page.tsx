@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import Navbar from "@/components/layout/Navbar"
 import Footer from "@/components/layout/Footer"
+import AiShoppingAssistant from "@/components/ai/AiShoppingAssistant"
 import BrowseListings from "@/components/listings/BrowseListings"
 import ListingGridSkeleton from "@/components/listings/ListingGridSkeleton"
 import { getPublicNavCategories } from "@/lib/data/listings"
@@ -48,6 +49,7 @@ export default async function ListingsPage() {
         </Suspense>
       </main>
       <Footer />
+      <AiShoppingAssistant />
     </>
   )
 }
