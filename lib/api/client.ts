@@ -21,12 +21,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
-export function getApiBaseUrl(): string {
+const SAME_ORIGIN_API_PREFIX = "/backend-api"
+
+function getConfiguredApiBaseUrl(): string {
   const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "")
   if (!configuredUrl) {
     throw new ApiClientError("The API URL is not configured. Set NEXT_PUBLIC_API_URL.")
   }
   return configuredUrl.endsWith("/api") ? configuredUrl : `${configuredUrl}/api`
+}
+
+export function getApiBaseUrl(): string {
+  // Browser calls must stay on the Next.js origin so the HTTP-only Better Auth
+  // cookie is sent; the `/backend-api` rewrite then forwards it to Express.
+  if (typeof window !== "undefined") {
+    return `${window.location.origin}${SAME_ORIGIN_API_PREFIX}/api`
+  }
+  // Server-side rendering talks to the Express API directly (public data only).
+  return getConfiguredApiBaseUrl()
 }
 
 /** Remove credentials/fragments before putting a URL in an error message. */
@@ -58,7 +70,8 @@ export async function apiRequest<T>(
     response = await fetch(rawUrl, {
       ...init,
       headers,
-      // Send the Better Auth session cookie (HTTP-only) to the Express API.
+      // In the browser this is same-origin, so the HTTP-only Better Auth
+      // session cookie is attached and forwarded by the Next.js rewrite.
       credentials: "include",
       cache: "no-store",
     })

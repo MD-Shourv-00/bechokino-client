@@ -1,4 +1,4 @@
-import { formatRequestUrl } from "@/lib/api/client"
+import { formatRequestUrl, getApiBaseUrl } from "@/lib/api/client"
 import type {
   ListingInput,
   ListingUpdate,
@@ -32,12 +32,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
-function getApiBaseUrl(): string {
-  const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "")
-  if (!configuredUrl) {
-    throw new SellerApiError("The API URL is not configured. Set NEXT_PUBLIC_API_URL.")
+function getSellerApiBaseUrl(): string {
+  try {
+    return getApiBaseUrl()
+  } catch (error) {
+    throw new SellerApiError(
+      error instanceof Error
+        ? error.message
+        : "The API URL is not configured. Set NEXT_PUBLIC_API_URL.",
+    )
   }
-  return configuredUrl.endsWith("/api") ? configuredUrl : `${configuredUrl}/api`
 }
 
 async function request<T>(
@@ -50,7 +54,7 @@ async function request<T>(
     headers.set("Content-Type", "application/json")
   }
 
-  const rawUrl = `${getApiBaseUrl()}${path}`
+  const rawUrl = `${getSellerApiBaseUrl()}${path}`
   const requestUrl = formatRequestUrl(rawUrl)
 
   let response: Response
@@ -58,7 +62,8 @@ async function request<T>(
     response = await fetch(rawUrl, {
       ...init,
       headers,
-      // Send the Better Auth session cookie (HTTP-only) to the Express API.
+      // In the browser this is same-origin, so the HTTP-only Better Auth
+      // session cookie is attached and forwarded by the Next.js rewrite.
       credentials: "include",
       cache: "no-store",
     })
