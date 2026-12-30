@@ -89,7 +89,9 @@ export async function getPublicNavCategories(): Promise<MarketplaceCategory[]> {
   try {
     const categories = await categoriesApi.getCategories()
     return categories.map(toMarketplaceCategory)
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error"
+    console.error(`[public-data] Failed to load navigation categories: ${message}`)
     return []
   }
 }

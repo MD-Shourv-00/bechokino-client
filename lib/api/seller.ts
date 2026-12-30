@@ -1,3 +1,4 @@
+import { formatRequestUrl } from "@/lib/api/client"
 import type {
   ListingInput,
   ListingUpdate,
@@ -12,11 +13,13 @@ import type {
 
 export class SellerApiError extends Error {
   readonly status: number | null
+  readonly url: string | null
 
-  constructor(message: string, status: number | null = null) {
+  constructor(message: string, status: number | null = null, url: string | null = null) {
     super(message)
     this.name = "SellerApiError"
     this.status = status
+    this.url = url
   }
 }
 
@@ -32,7 +35,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function getApiBaseUrl(): string {
   const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "")
   if (!configuredUrl) {
-    throw new SellerApiError("The seller API URL is not configured.")
+    throw new SellerApiError("The API URL is not configured. Set NEXT_PUBLIC_API_URL.")
   }
   return configuredUrl.endsWith("/api") ? configuredUrl : `${configuredUrl}/api`
 }
@@ -47,9 +50,12 @@ async function request<T>(
     headers.set("Content-Type", "application/json")
   }
 
+  const rawUrl = `${getApiBaseUrl()}${path}`
+  const requestUrl = formatRequestUrl(rawUrl)
+
   let response: Response
   try {
-    response = await fetch(`${getApiBaseUrl()}${path}`, {
+    response = await fetch(rawUrl, {
       ...init,
       headers,
       // Send the Better Auth session cookie (HTTP-only) to the Express API.
@@ -57,7 +63,11 @@ async function request<T>(
       cache: "no-store",
     })
   } catch {
-    throw new SellerApiError("Could not reach the seller service.")
+    throw new SellerApiError(
+      `Could not reach the marketplace service at ${requestUrl}.`,
+      null,
+      requestUrl,
+    )
   }
 
   let payload: unknown
@@ -68,9 +78,24 @@ async function request<T>(
   }
 
   if (!isRecord(payload)) {
+    if (response.ok) {
+      throw new SellerApiError(
+        `The API returned an invalid response (HTTP ${response.status}) at ${requestUrl}.`,
+        response.status,
+        requestUrl,
+      )
+    }
+    if (response.status === 404) {
+      throw new SellerApiError(
+        `The API endpoint was not found (HTTP 404) at ${requestUrl}. Check NEXT_PUBLIC_API_URL and that the deployed backend serves /api routes.`,
+        404,
+        requestUrl,
+      )
+    }
     throw new SellerApiError(
-      response.ok ? "The seller service returned an invalid response." : "Seller request failed.",
+      `The API request failed with HTTP ${response.status} at ${requestUrl}.`,
       response.status,
+      requestUrl,
     )
   }
 
@@ -79,11 +104,24 @@ async function request<T>(
       throw new SellerApiError(
         "Your session has expired or is invalid. Please log in again.",
         401,
+        requestUrl,
+      )
+    }
+    const apiMessage =
+      typeof payload.message === "string" && payload.message.trim()
+        ? payload.message
+        : null
+    if (response.status === 404) {
+      throw new SellerApiError(
+        `${apiMessage ?? "The API endpoint was not found."} (HTTP 404 at ${requestUrl})`,
+        404,
+        requestUrl,
       )
     }
     throw new SellerApiError(
-      typeof payload.message === "string" ? payload.message : "Seller request failed.",
+      apiMessage ?? `The API request failed with HTTP ${response.status} at ${requestUrl}.`,
       response.status,
+      requestUrl,
     )
   }
 

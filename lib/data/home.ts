@@ -70,19 +70,39 @@ function toMarketplaceListing(
   }
 }
 
+function logHomeDataError(scope: string, error: unknown): void {
+  const message = error instanceof Error ? error.message : "Unknown error"
+  console.error(`[home-data] Failed to load ${scope}: ${message}`)
+}
+
 export async function getHomeCategories(): Promise<MarketplaceCategory[]> {
-  const result = await categoriesApi.getCategories()
-  return result.map(toMarketplaceCategory)
+  try {
+    const result = await categoriesApi.getCategories()
+    return result.map(toMarketplaceCategory)
+  } catch (error) {
+    logHomeDataError("categories", error)
+    return []
+  }
 }
 
 export async function getFeaturedListings(categories: MarketplaceCategory[]): Promise<MarketplaceListing[]> {
-  const result = await listingsApi.getPublicListings({ featured: true, limit: 8 })
-  const categoryNameById = new Map(categories.map((category) => [category.id, category.name]))
-  return result.items.map((listing) => toMarketplaceListing(listing, categoryNameById))
+  try {
+    const result = await listingsApi.getPublicListings({ featured: true, limit: 8 })
+    const categoryNameById = new Map(categories.map((category) => [category.id, category.name]))
+    return result.items.map((listing) => toMarketplaceListing(listing, categoryNameById))
+  } catch (error) {
+    logHomeDataError("featured listings", error)
+    return []
+  }
 }
 
 export async function getRecentListings(categories: MarketplaceCategory[]): Promise<MarketplaceListing[]> {
-  const result = await listingsApi.getPublicListings({ sort: "newest", limit: 8 })
-  const categoryNameById = new Map(categories.map((category) => [category.id, category.name]))
-  return result.items.map((listing) => toMarketplaceListing(listing, categoryNameById))
+  try {
+    const result = await listingsApi.getPublicListings({ sort: "newest", limit: 8 })
+    const categoryNameById = new Map(categories.map((category) => [category.id, category.name]))
+    return result.items.map((listing) => toMarketplaceListing(listing, categoryNameById))
+  } catch (error) {
+    logHomeDataError("recent listings", error)
+    return []
+  }
 }

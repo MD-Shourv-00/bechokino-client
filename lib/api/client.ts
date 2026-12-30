@@ -2,11 +2,13 @@ import type { PageMeta } from "@/types/seller-dashboard"
 
 export class ApiClientError extends Error {
   readonly status: number | null
+  readonly url: string | null
 
-  constructor(message: string, status: number | null = null) {
+  constructor(message: string, status: number | null = null, url: string | null = null) {
     super(message)
     this.name = "ApiClientError"
     this.status = status
+    this.url = url
   }
 }
 
@@ -19,12 +21,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
-function getApiBaseUrl(): string {
+export function getApiBaseUrl(): string {
   const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "")
   if (!configuredUrl) {
-    throw new ApiClientError("The API URL is not configured.")
+    throw new ApiClientError("The API URL is not configured. Set NEXT_PUBLIC_API_URL.")
   }
   return configuredUrl.endsWith("/api") ? configuredUrl : `${configuredUrl}/api`
+}
+
+/** Remove credentials/fragments before putting a URL in an error message. */
+export function formatRequestUrl(url: string): string {
+  try {
+    const parsed = new URL(url)
+    parsed.username = ""
+    parsed.password = ""
+    parsed.hash = ""
+    return parsed.toString()
+  } catch {
+    return url
+  }
 }
 
 export async function apiRequest<T>(
@@ -35,9 +50,12 @@ export async function apiRequest<T>(
   headers.set("Accept", "application/json")
   if (init.body !== undefined) headers.set("Content-Type", "application/json")
 
+  const rawUrl = `${getApiBaseUrl()}${path}`
+  const requestUrl = formatRequestUrl(rawUrl)
+
   let response: Response
   try {
-    response = await fetch(`${getApiBaseUrl()}${path}`, {
+    response = await fetch(rawUrl, {
       ...init,
       headers,
       // Send the Better Auth session cookie (HTTP-only) to the Express API.
@@ -45,7 +63,11 @@ export async function apiRequest<T>(
       cache: "no-store",
     })
   } catch {
-    throw new ApiClientError("Could not reach the marketplace service.")
+    throw new ApiClientError(
+      `Could not reach the marketplace service at ${requestUrl}.`,
+      null,
+      requestUrl,
+    )
   }
 
   let payload: unknown
@@ -56,9 +78,24 @@ export async function apiRequest<T>(
   }
 
   if (!isRecord(payload)) {
+    if (response.ok) {
+      throw new ApiClientError(
+        `The API returned an invalid response (HTTP ${response.status}) at ${requestUrl}.`,
+        response.status,
+        requestUrl,
+      )
+    }
+    if (response.status === 404) {
+      throw new ApiClientError(
+        `The API endpoint was not found (HTTP 404) at ${requestUrl}. Check NEXT_PUBLIC_API_URL and that the deployed backend serves /api routes.`,
+        404,
+        requestUrl,
+      )
+    }
     throw new ApiClientError(
-      response.ok ? "The API returned an invalid response." : "The request failed.",
+      `The API request failed with HTTP ${response.status} at ${requestUrl}.`,
       response.status,
+      requestUrl,
     )
   }
 
@@ -67,11 +104,24 @@ export async function apiRequest<T>(
       throw new ApiClientError(
         "Your session has expired or is invalid. Please log in again.",
         401,
+        requestUrl,
+      )
+    }
+    const apiMessage =
+      typeof payload.message === "string" && payload.message.trim()
+        ? payload.message
+        : null
+    if (response.status === 404) {
+      throw new ApiClientError(
+        `${apiMessage ?? "The API endpoint was not found."} (HTTP 404 at ${requestUrl})`,
+        404,
+        requestUrl,
       )
     }
     throw new ApiClientError(
-      typeof payload.message === "string" ? payload.message : "The request failed.",
+      apiMessage ?? `The API request failed with HTTP ${response.status} at ${requestUrl}.`,
       response.status,
+      requestUrl,
     )
   }
 
