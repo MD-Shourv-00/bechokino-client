@@ -5,7 +5,7 @@ import { MongoClient } from "mongodb";
 type CookieSameSite = "lax" | "strict" | "none";
 
 const client = new MongoClient(process.env.MONGODB_CONNECTION_URI as string);
-const db = client.db(process.env.MONGODB_DB_NAME?.trim() || "bechokino");
+const db = (await client.connect()).db(process.env.MONGODB_DB_NAME?.trim() || "bechokino");
 
 function normalizeOrigin(value: string | undefined): string | null {
   const candidate = value?.trim();
