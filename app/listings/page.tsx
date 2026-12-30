@@ -7,6 +7,9 @@ import BrowseListings from "@/components/listings/BrowseListings"
 import ListingGridSkeleton from "@/components/listings/ListingGridSkeleton"
 import { getPublicNavCategories } from "@/lib/data/listings"
 
+// Navbar categories are fetched live; skip prerendering so builds don't call the API.
+export const dynamic = "force-dynamic"
+
 export const metadata: Metadata = {
   title: "Browse Listings | BechoKino",
   description:

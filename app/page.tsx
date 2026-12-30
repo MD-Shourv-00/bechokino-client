@@ -10,6 +10,9 @@ import WhyChooseUs from "@/components/home/WhyChooseUs"
 import BecomeSeller from "@/components/home/BecomeSeller"
 import { getFeaturedListings, getHomeCategories, getRecentListings } from "@/lib/data/home"
 
+// Marketplace data is live and the Express API is not available at build time.
+export const dynamic = "force-dynamic"
+
 export default async function HomePage() {
   const categories = await getHomeCategories()
   const [featuredListings, recentListings] = await Promise.all([
